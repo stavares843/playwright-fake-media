@@ -20,7 +20,7 @@ export interface FakeMediaOptions {
   file?: string;
   /** Output width in pixels. Default 640, never upscaled for a file. */
   width?: number;
-  /** Output height in pixels. Default: from the width and the source's aspect ratio. */
+  /** Output height in pixels. Default: from the width and the source's aspect ratio. Never upscaled for a file. */
   height?: number;
   /** Output frame rate. Default 15. */
   fps?: number;
@@ -149,7 +149,12 @@ class FfmpegError extends Error {
 }
 
 function scaleFilter(width: number | undefined, height: number | undefined): string {
-  if (width && height) return `scale=${width}:${height}`;
+  if (width && height) {
+    // Shrinks the requested box until it fits inside the source.
+    const w = `min(min(${width},iw),ih*${width}/${height})`;
+    const h = `min(min(${height},ih),iw*${height}/${width})`;
+    return `scale='trunc(${w}/2)*2':'trunc(${h}/2)*2'`;
+  }
   if (height) return `scale=-2:'min(${height},ih)'`;
   const w = width ?? 640;
   return `scale='min(${w},iw)':-2`;

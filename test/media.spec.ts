@@ -136,6 +136,16 @@ test.describe('file conversion', () => {
     expect(readY4m(media.video).header).toMatch(/^YUV4MPEG2 W320 H240 /);
   });
 
+  test('never upscales when both width and height are set, and keeps their aspect', async () => {
+    const options = { cacheDir: cacheDir(), file: CLIPS.orange.file, duration: 1, audio: false };
+    const same = await prepareMedia({ ...options, width: 640, height: 480 });
+    expect(readY4m(same.video).header).toMatch(/^YUV4MPEG2 W320 H240 /);
+    const wide = await prepareMedia({ ...options, width: 1280, height: 720 });
+    expect(readY4m(wide.video).header).toMatch(/^YUV4MPEG2 W320 H180 /);
+    const smaller = await prepareMedia({ ...options, width: 160, height: 160 });
+    expect(readY4m(smaller.video).header).toMatch(/^YUV4MPEG2 W160 H160 /);
+  });
+
   test('the cache is keyed by content, so a copy hits it and needs no ffmpeg', async () => {
     const dir = cacheDir();
     const first = await prepareMedia({ cacheDir: dir, file: CLIPS.orange.file, duration: 1 });

@@ -125,7 +125,7 @@ remote browser cannot read the local files.
 | Option | Default | |
 | --- | --- | --- |
 | `file` | none | A file ffmpeg can read, relative to the working directory. Leave out for the generated pattern. |
-| `width` | 640 | Output width. A file is never upscaled; its aspect ratio is kept unless `height` is also set. |
+| `width` | 640 | Output width. A file is never upscaled; its aspect ratio is kept unless `height` is also set, and then the box they give shrinks to fit the file. |
 | `height` | from the width | Output height. The pattern defaults to 4:3. Width and height must be even. |
 | `fps` | 15 | Whole frames per second, 1 to 120. |
 | `duration` | 10 (file), 2 (pattern) | Seconds of the file to keep. The browser loops it. |
