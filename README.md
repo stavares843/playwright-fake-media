@@ -179,8 +179,13 @@ the same clip safely.
   `file` and `pattern` are ignored, `fakeMediaFiles` is `null`, and a warning is
   emitted when a file was asked for. The prefs grant access without a prompt, so
   tests that only need some camera and microphone still work. This comes from
-  reading Firefox's source; the Firefox test in this repo runs in CI, not
-  locally.
+  reading Firefox's source.
+- **Linux CI runners and sound servers pull in opposite directions.** Firefox's
+  `getUserMedia` never settles without a sound server, so start PulseAudio
+  (`sudo apt-get install -y pulseaudio && pulseaudio --start`) before Firefox
+  tests; its generated tone can still read as silence there. Chromium's
+  file-fed microphone goes silent once PulseAudio runs, so run Chromium tests
+  before starting it, as this repo's CI does.
 - **WebKit** is not configured by this package.
 - **One clip per browser process in Chromium.** Contexts cannot have different
   clips; use `launchFakeMediaUser`, which costs a browser launch per
