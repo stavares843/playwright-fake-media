@@ -116,8 +116,26 @@ function even(name: string, value: number | undefined): number | undefined {
   return value;
 }
 
+type Writer = (tmp: string) => Promise<void> | void;
+
+interface Entry {
+  video: string;
+  audio: string | null;
+}
+
+function entryFor(cacheDir: string, key: string, options: FakeMediaOptions): Entry {
+  return {
+    video: path.join(cacheDir, `${key}.y4m`),
+    audio: options.audio === false ? null : path.join(cacheDir, `${key}.wav`),
+  };
+}
+
+function isMissing(file: string | null): file is string {
+  return file !== null && !fs.existsSync(file);
+}
+
 // Parallel workers may produce the same entry; the rename keeps readers from seeing a half-written file.
-async function produce(target: string, write: (tmp: string) => Promise<void> | void): Promise<void> {
+async function produce(target: string, write: Writer): Promise<void> {
   const tmp = `${target}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
   try {
     await write(tmp);
@@ -125,6 +143,17 @@ async function produce(target: string, write: (tmp: string) => Promise<void> | v
   } finally {
     fs.rmSync(tmp, { force: true });
   }
+}
+
+/** Writes the entry's missing files; true when none were missing. */
+async function fill(entry: Entry, writeVideo: Writer, writeAudio: Writer): Promise<boolean> {
+  let cached = true;
+  for (const [target, write] of [[entry.video, writeVideo], [entry.audio, writeAudio]] as const) {
+    if (!isMissing(target)) continue;
+    cached = false;
+    await produce(target, write);
+  }
+  return cached;
 }
 
 function runFfmpeg(ffmpegPath: string, args: string[]): Promise<void> {
@@ -169,18 +198,13 @@ async function preparePattern(options: FakeMediaOptions, cacheDir: string, fallb
   const fps = frameRate(options.fps);
   const seconds = positive('duration', options.duration, 2);
   const key = keyOf({ kind: 'pattern', color, tone, width, height, fps, seconds });
-  const video = path.join(cacheDir, `${key}.y4m`);
-  const audio = options.audio === false ? null : path.join(cacheDir, `${key}.wav`);
-  let cached = true;
-  if (!fs.existsSync(video)) {
-    cached = false;
-    await produce(video, (tmp) => writePatternY4m(tmp, { width, height, fps, seconds, color }));
-  }
-  if (audio && !fs.existsSync(audio)) {
-    cached = false;
-    await produce(audio, (tmp) => writeToneWav(tmp, { seconds, frequency: tone }));
-  }
-  return { video, audio, source: 'pattern', cached, ...(fallbackReason ? { fallbackReason } : {}) };
+  const entry = entryFor(cacheDir, key, options);
+  const cached = await fill(
+    entry,
+    (tmp) => writePatternY4m(tmp, { width, height, fps, seconds, color }),
+    (tmp) => writeToneWav(tmp, { seconds, frequency: tone }),
+  );
+  return { ...entry, source: 'pattern', cached, ...(fallbackReason ? { fallbackReason } : {}) };
 }
 
 /** Converts the file to cached Y4M and WAV, or generates the pattern when there is no file or no ffmpeg. */
@@ -198,9 +222,8 @@ export async function prepareMedia(options: FakeMediaOptions = {}): Promise<Prep
   const fps = frameRate(options.fps);
   const seconds = positive('duration', options.duration, 10);
   const key = keyOf({ kind: 'file', hash: await hashFile(file), width, height, fps, seconds });
-  const video = path.join(cacheDir, `${key}.y4m`);
-  const audio = options.audio === false ? null : path.join(cacheDir, `${key}.wav`);
-  if (fs.existsSync(video) && (!audio || fs.existsSync(audio))) return { video, audio, source: 'file', cached: true };
+  const entry = entryFor(cacheDir, key, options);
+  if (!isMissing(entry.video) && !isMissing(entry.audio)) return { ...entry, source: 'file', cached: true };
 
   const ffmpegPath = options.ffmpegPath ?? defaultFfmpeg();
   if (!hasFfmpeg(ffmpegPath)) {
@@ -210,20 +233,15 @@ export async function prepareMedia(options: FakeMediaOptions = {}): Promise<Prep
     return preparePattern(options, cacheDir, reason);
   }
 
-  let cached = true;
-  if (!fs.existsSync(video)) {
-    cached = false;
-    await produce(video, (tmp) =>
+  const cached = await fill(
+    entry,
+    (tmp) =>
       runFfmpeg(ffmpegPath, [
         '-i', file, '-t', String(seconds), '-an',
         '-vf', `fps=${fps},${scaleFilter(width, height)}`,
         '-pix_fmt', 'yuv420p', '-f', 'yuv4mpegpipe', tmp,
       ]),
-    );
-  }
-  if (audio && !fs.existsSync(audio)) {
-    cached = false;
-    await produce(audio, async (tmp) => {
+    async (tmp) => {
       try {
         await runFfmpeg(ffmpegPath, [
           '-i', file, '-t', String(seconds), '-vn', '-map', '0:a:0?',
@@ -233,7 +251,7 @@ export async function prepareMedia(options: FakeMediaOptions = {}): Promise<Prep
         if (!(err instanceof FfmpegError) || !/does not contain any stream/i.test(err.stderr)) throw err;
         writeToneWav(tmp, { seconds, frequency: 0 });
       }
-    });
-  }
-  return { video, audio, source: 'file', cached };
+    },
+  );
+  return { ...entry, source: 'file', cached };
 }
