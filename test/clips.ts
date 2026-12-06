@@ -1,9 +1,10 @@
 import path = require('node:path');
 import { spawnSync } from 'node:child_process';
+import { hasFfmpeg } from '../dist/index';
 
 export const CLIP_DIR = path.join(__dirname, '..', '.cache', 'clips');
 
-export const HAS_FFMPEG = spawnSync(process.env.FFMPEG_PATH || 'ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0;
+export const HAS_FFMPEG = hasFfmpeg();
 
 export interface Clip {
   file: string;
