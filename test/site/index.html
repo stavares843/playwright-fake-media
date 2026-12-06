@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>fake media probe</title></head>
+<body>
+<button id="start">Start camera</button>
+<video id="video" autoplay muted playsinline></video>
+<canvas id="canvas"></canvas>
+<script>
+  let stream, analyser, ctx2d, frames = 0;
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas');
+
+  async function start(constraints = { video: true, audio: true }) {
+    stream = await navigator.mediaDevices.getUserMedia(constraints);
+    video.srcObject = stream;
+    await video.play();
+    const count = () => { frames++; video.requestVideoFrameCallback(count); };
+    video.requestVideoFrameCallback(count);
+    if (stream.getAudioTracks().length) {
+      const audio = new AudioContext();
+      await audio.resume();
+      analyser = audio.createAnalyser();
+      analyser.fftSize = 4096;
+      audio.createMediaStreamSource(stream).connect(analyser);
+    }
+    return {
+      video: stream.getVideoTracks().map((t) => t.label),
+      audio: stream.getAudioTracks().map((t) => t.label),
+    };
+  }
+
+  function pixel(x, y) {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx2d = ctx2d || canvas.getContext('2d', { willReadFrequently: true });
+    ctx2d.drawImage(video, 0, 0);
+    return Array.from(ctx2d.getImageData(Math.floor(x * canvas.width), Math.floor(y * canvas.height), 1, 1).data.slice(0, 3));
+  }
+
+  function sample() {
+    const out = { frames, width: video.videoWidth, height: video.videoHeight, centre: pixel(0.5, 0.4), rms: 0, peakHz: 0 };
+    if (analyser) {
+      const wave = new Float32Array(analyser.fftSize);
+      analyser.getFloatTimeDomainData(wave);
+      out.rms = Math.sqrt(wave.reduce((s, v) => s + v * v, 0) / wave.length);
+      const bins = new Float32Array(analyser.frequencyBinCount);
+      analyser.getFloatFrequencyData(bins);
+      let best = 0;
+      for (let i = 1; i < bins.length; i++) if (bins[i] > bins[best]) best = i;
+      out.peakHz = (best * analyser.context.sampleRate) / analyser.fftSize;
+    }
+    return out;
+  }
+
+  document.getElementById('start').addEventListener('click', () => { window.started = start(); });
+  window.start = start;
+  window.sample = sample;
+</script>
+</body>
+</html>
