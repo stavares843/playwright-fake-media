@@ -57,8 +57,7 @@
     "prebuild": "node scripts/clean.js",
     "build": "tsc -p tsconfig.build.json",
     "pretest": "npm run build",
-    "test": "playwright test",
-    "prepublishOnly": "npm test"
+    "test": "playwright test"
   },
   "peerDependencies": {
     "@playwright/test": ">=1.40.0"
