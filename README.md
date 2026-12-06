@@ -4,6 +4,8 @@ A Playwright fixture that gives the browser a fake camera and microphone fed
 from a video file, so video-call, WebRTC and `getUserMedia` pages can be tested
 with known pictures and sound.
 
+![Terminal animation of playwright-fake-media running](https://raw.githubusercontent.com/stavares843/playwright-fake-media/main/docs/playwright-fake-media.gif)
+
 Chromium can read its fake camera from a `.y4m` file and its fake microphone
 from a `.wav` file. This package turns any file ffmpeg can read (MP4, MOV,
 WebM, ...) into those two files once, caches them by content hash, and adds the
