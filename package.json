@@ -1,0 +1,76 @@
+{
+  "name": "playwright-fake-media",
+  "version": "0.1.0",
+  "description": "Playwright fixture that gives the browser a fake camera and microphone fed from a video file, for testing getUserMedia and WebRTC pages",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./playwright": {
+      "import": {
+        "types": "./dist/playwright.d.mts",
+        "default": "./dist/playwright.mjs"
+      },
+      "require": {
+        "types": "./dist/playwright.d.ts",
+        "default": "./dist/playwright.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "playwright",
+    "testing",
+    "e2e",
+    "webrtc",
+    "getusermedia",
+    "camera",
+    "microphone",
+    "fake-media",
+    "video-call",
+    "ffmpeg"
+  ],
+  "license": "MIT",
+  "author": "Sara Tavares",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stavares843/playwright-fake-media.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "prebuild": "node scripts/clean.js",
+    "build": "tsc -p tsconfig.build.json",
+    "pretest": "npm run build",
+    "test": "playwright test",
+    "prepublishOnly": "npm test"
+  },
+  "peerDependencies": {
+    "@playwright/test": ">=1.40.0"
+  },
+  "peerDependenciesMeta": {
+    "@playwright/test": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^20.19.43",
+    "typescript": "^6.0.3"
+  }
+}
