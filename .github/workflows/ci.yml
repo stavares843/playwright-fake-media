@@ -17,12 +17,11 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg pulseaudio
-      - run: |
-          pulseaudio --start --exit-idle-time=-1
-          pactl load-module module-null-sink sink_name=ci
-          pactl set-default-sink ci
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium firefox
-      - run: npm test
+      - run: npm test -- --project=chromium
+      # Firefox needs a sound server on Linux; Chromium's fake microphone goes silent with one.
+      - run: pulseaudio --start --exit-idle-time=-1
+      - run: npm test -- --project=firefox
       - run: npm pack --dry-run
