@@ -53,7 +53,6 @@ export interface PreparedMedia {
 
 const ffmpegChecks = new Map<string, boolean>();
 
-/** True when the ffmpeg binary runs. */
 export function hasFfmpeg(ffmpegPath = defaultFfmpeg()): boolean {
   let ok = ffmpegChecks.get(ffmpegPath);
   if (ok === undefined) {
@@ -75,7 +74,6 @@ function defaultFfmpeg(): string {
   return process.env.FFMPEG_PATH || 'ffmpeg';
 }
 
-/** SHA-256 of a file's bytes, as hex. */
 export function hashFile(file: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const hash = crypto.createHash('sha256');

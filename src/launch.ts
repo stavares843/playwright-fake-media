@@ -62,7 +62,6 @@ export function withFakeMedia<T extends LaunchOptionsLike>(
   return options;
 }
 
-/** Prepares the media and returns launch options for `browserName` in one call. */
 export async function fakeMediaLaunchOptions<T extends LaunchOptionsLike>(
   browserName: string,
   options?: FakeMediaOptions,

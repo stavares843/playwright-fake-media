@@ -16,7 +16,6 @@ declare global {
   }
 }
 
-/** Opens the probe page, starts the camera and microphone, and waits for frames to flow. */
 export async function capture(page: Page): Promise<Sample> {
   await page.goto('/');
   await page.click('#start');
