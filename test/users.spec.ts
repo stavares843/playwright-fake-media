@@ -1,3 +1,4 @@
+import type { Browser } from '@playwright/test';
 import { test, expect } from '../dist/playwright';
 import { CLIPS, HAS_FFMPEG } from './clips';
 import { capture, expectColour, expectTone } from './helpers';
@@ -30,4 +31,18 @@ test('a user browser sits beside the worker page and gets the same context optio
   expectColour(visitor.centre, [16, 224, 16]);
   expect(await guest.page.evaluate(() => navigator.userAgent)).toBe(await page.evaluate(() => navigator.userAgent));
   expect(guest.page.url()).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/$/);
+});
+
+test.describe('after a test', () => {
+  test.describe.configure({ mode: 'serial' });
+  let launched: Browser | undefined;
+
+  test('launches a user browser', async ({ launchFakeMediaUser }) => {
+    launched = (await launchFakeMediaUser({ width: 160 })).browser;
+    expect(launched.isConnected()).toBe(true);
+  });
+
+  test('the user browser is closed', () => {
+    expect(launched?.isConnected()).toBe(false);
+  });
 });
