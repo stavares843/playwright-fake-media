@@ -5,6 +5,7 @@ import { prepareMedia, rgbToYuvForTest, readY4m, readWav } from './media-helpers
 import { CLIPS, HAS_FFMPEG } from './clips';
 
 const MISSING_FFMPEG = path.join(__dirname, 'no-such-ffmpeg');
+const PARTIAL_FFMPEG = path.join(__dirname, 'partial-ffmpeg.sh');
 
 function cacheDir(): string {
   return test.info().outputPath('cache');
@@ -97,6 +98,15 @@ test.describe('fallback', () => {
 
   test('a missing file is an error, not a fallback', async () => {
     await expect(prepareMedia({ cacheDir: cacheDir(), file: path.join(__dirname, 'nope.mp4') })).rejects.toThrow('no such file');
+  });
+
+  test('ffmpeg failing after writing part of a file leaves nothing in the cache', async () => {
+    const ffmpegPath = test.info().outputPath('ffmpeg');
+    fs.writeFileSync(ffmpegPath, fs.readFileSync(PARTIAL_FFMPEG), { mode: 0o755 });
+    await expect(
+      prepareMedia({ cacheDir: cacheDir(), file: __filename, ffmpegPath, audio: false }),
+    ).rejects.toThrow('ffmpeg exited with 1');
+    expect(fs.readdirSync(cacheDir())).toEqual([]);
   });
 
   test('bad options are rejected', async () => {
