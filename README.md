@@ -27,8 +27,10 @@ test('the preview shows the camera', async ({ page }) => {
 ## Install
 
 ```sh
-npm install --save-dev playwright-fake-media
+npm install --save-dev github:stavares843/playwright-fake-media
 ```
+
+Not on npm yet: the first npm release is on December 8, 2026.
 
 `@playwright/test` is a peer dependency. Node 20 or later. ffmpeg is optional:
 install it from your package manager (`apt-get install ffmpeg`,
