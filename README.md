@@ -218,6 +218,13 @@ check the clip's colour and tone arrive. The conversion tests create their
 clips with ffmpeg and are skipped without it. A `firefox` project runs when
 Playwright's Firefox is installed.
 
+## Related tools
+
+- [playwright-cross-tab](https://github.com/stavares843/playwright-cross-tab): act in one tab, check the other tabs update
+- [inbox-otp](https://github.com/stavares843/inbox-otp): wait for the sign-in email and pull out the code or link
+- [cookie-consent-check](https://github.com/stavares843/cookie-consent-check): prove nothing tracks before consent is given
+- [layout-guards](https://github.com/stavares843/layout-guards): catch broken mobile and responsive layouts
+
 ## License
 
 MIT
