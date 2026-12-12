@@ -2,9 +2,9 @@
 
 [![npm](https://img.shields.io/npm/v/playwright-fake-media)](https://www.npmjs.com/package/playwright-fake-media)
 
-A Playwright fixture that gives the browser a fake camera and microphone fed
-from a video file, so video-call, WebRTC and `getUserMedia` pages can be tested
-with known pictures and sound.
+A Playwright fixture that gives the browser a fake webcam and microphone fed
+from a video file, so video-call, WebRTC and `getUserMedia` pages can be
+tested with known pictures and sound.
 
 ![Terminal animation of playwright-fake-media running](https://raw.githubusercontent.com/stavares843/playwright-fake-media/main/docs/playwright-fake-media.gif)
 
